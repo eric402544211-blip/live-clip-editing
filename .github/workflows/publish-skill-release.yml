@@ -1,0 +1,23 @@
+name: Publish live clip editing archive
+on:
+  push:
+    branches: [main]
+    paths: [.github/workflows/publish-skill-release.yml]
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Verify and upload the original ZIP
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          asset=live-clip-editing-v1.0.0.zip
+          LC_ALL=C cat live-clip-editing.zip.part-a{a,b,c,d,e,f,g,h} > "$asset"
+          printf "%s  %s\n" 142216e6e5878eacff7c665048f7536a655a841301a3b34bd9a533cfa70f0f1e "$asset" | sha256sum --check --strict
+          gh release upload v1.0.0 "$asset#直播连麦切片剪辑.大冰的小屋.zip" --repo "$GITHUB_REPOSITORY"
